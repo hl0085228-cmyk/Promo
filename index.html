@@ -111,19 +111,12 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 </head>
 <body>
 <h2>📢 الحملة الإعلانية</h2>
-<div style="max-width:420px;margin:auto"><button id="panelbtn" class="btn" hidden></button></div>
 <div id="promo" class="page">
   <div class="row"><small>📌 ملاحظات:
 • كل 100 مشاهدة = 0.10 USDT تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
   <p class="money">💰 رصيدك<b id="pbal">...</b></p>
-  <div id="pform"></div>
-  <h3>إعلاناتي</h3>
-  <div id="plist"></div>
-</div>
-
-<div id="panel" class="page">
-  <h3>لوحة الإعلانات</h3>
+  <div id="pform">
   <div id="adform">
   <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
   <select id="vsource" aria-label="طريقة إضافة الفيديو" hidden><option value="">اختر: رابط أم من الجهاز؟</option><option value="link">🔗 وضع رابط فيديو</option><option value="file">📱 اختيار فيديو من الجهاز</option></select>
@@ -139,7 +132,9 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
   <button id="asave" class="btn" onclick="saveAd()">إضافة الإعلان</button>
   <p id="amsg"></p>
   </div>
-  <div id="alist"></div>
+  </div>
+  <h3>إعلاناتي</h3>
+  <div id="plist"></div>
 </div>
 
 <div id="adview" hidden>
@@ -156,18 +151,6 @@ const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
 let promo = true;
-function show(id){
-  document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
-  $(id).classList.add("on");
-  scrollTo(0, 0);
-  promo = id === "promo";
-  if (promo) $("pform").append($("adform")); else $("alist").before($("adform"));
-  $("aviews").hidden = $("acost").hidden = !promo;
-  $("asave").textContent = promo ? "نشر الإعلان" : "إضافة الإعلان";
-  $("amsg").textContent = ""; $("asave").disabled = false;
-  $("panelbtn").textContent = promo ? "⚙️ لوحة التحكم" : "⬅ رجوع";
-  if (promo) myAds(); else listAds();
-}
 async function api(path, data={}){
   const res = await fetch(API+path, {method:"POST", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({initData: Telegram.WebApp.initData, ...data})});
@@ -206,7 +189,7 @@ function embedUrl(link){
       : u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/) || [])[1];
     return /^[\w-]{11}$/.test(id || "") ? "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1" : null;
   }
-  if (host === "tiktok.com" && (m = u.pathname.match(/\/video\/(\d+)/)))
+  if (host === "tiktok.com" && (m = u.pathname.match(/\/(?:video|v)\/(\d+)/)))
     return "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1";
   if (host === "instagram.com" && (m = u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/)))
     return "https://www.instagram.com/" + (m[1] === "reels" ? "reel" : m[1]) + "/" + m[2] + "/embed";
@@ -254,38 +237,6 @@ function showOwnAd({ad, view, seconds}){
   });
 }
 
-// لوحة التحكم
-async function listAds(){
-  try {
-    const d = await api("/admin/list");
-    $("alist").replaceChildren();
-    for (const a of d.ads) {
-      const box = row($("alist"), a.link + "\n" + (a.uid ? "👤 " + a.uid + " — 👁 " + a.views + " من " + a.target + (a.status === "pending" ? " — ⏳ بانتظار موافقتك" : "") + "\n" : ""));
-      tags(box, a);
-      if (a.status === "pending") {
-        const view = document.createElement(a.type === "image" ? "img" : "a");
-        if (a.type === "image") { view.src = a.media; view.style.maxWidth = "100%"; }
-        else { view.textContent = "▶ معاينة الفيديو"; view.href = a.media; view.onclick = e => { e.preventDefault(); openLink(a.media); }; }
-        const ok = document.createElement("button");
-        ok.textContent = "موافقة"; ok.style.background = "#1f9d55";
-        ok.onclick = async () => {
-          try { await api("/admin/approve", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذرت الموافقة (" + e.message + ")"; }
-          listAds();
-        };
-        box.append(view, ok);
-      }
-      const del = document.createElement("button");
-      del.textContent = "حذف"; del.style.background = "#d64545";
-      del.onclick = async () => {
-        if (!confirm("حذف هذا الإعلان؟")) return;
-        try { await api("/admin/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
-        listAds();
-      };
-      box.append(del);
-    }
-    if (!d.ads.length) row($("alist"), "لا توجد إعلانات");
-  } catch (e) { $("amsg").textContent = "تعذر التحميل (" + e.message + ")"; }
-}
 // يصغّر الصورة حتى تتسع في قاعدة البيانات
 async function shrink(file){
   const img = await createImageBitmap(file);
@@ -298,6 +249,18 @@ async function shrink(file){
 // يغيّر الخانات حسب نوع الإعلان ونوع الزر
 function linkMode(){ return $("atype").value === "video" && $("vsource").value === "link"; }
 function adLabel(){ return linkMode() ? "مشاهدة" : $("alabel").value; }
+async function fullLink(link){
+  if (!SOCIAL.test(link) || embedUrl(link)) return link;
+  try {
+    const d = await api("/resolve", {url:link});
+    return embedUrl(d.url) ? d.url : link;
+  } catch (e) { return link; }
+}
+// يحوّل رقم الهاتف إلى رابط صفحة الاتصال
+function callLink(label, value){
+  const phone = value.replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[\s()-]/g, "");
+  return label === "اتصال" && /^\+?\d{6,15}$/.test(phone) ? API + "/call?n=" + encodeURIComponent(phone) : value;
+}
 function adForm(){
   const video = $("atype").value === "video", file = $("afile").files[0];
   $("afile").accept = video ? "video/mp4" : "image/*";
@@ -371,9 +334,9 @@ async function uploadVideo(file){
   return API + "/media/" + vid;
 }
 // يعرض الإعلان كما سيراه المستخدمون، دون رفع أو خصم
-function previewAd(){
+async function previewAd(){
   const video = $("atype").value === "video", file = $("afile").files[0];
-  const link = linkMode() ? videoLink() : "";
+  const link = linkMode() ? await fullLink(videoLink()) : "";
   const embed = embedUrl(link);
   if (video && !$("vsource").value) { $("amsg").textContent = "اختر أولاً: رابط أم فيديو من الجهاز"; return; }
   if (!file && !link) { $("amsg").textContent = video ? "اختر فيديو أو ضع رابطه" : "اختر صورة"; return; }
@@ -385,7 +348,7 @@ function previewAd(){
   m.onerror = () => { $("amsg").textContent = "تعذر تشغيل الإعلان"; $("adclose").onclick(); };
   if (!card) m.src = embed || link || local;
   $("admedia").replaceChildren(m);
-  const label = adLabel(), open = link || $("alink").value.trim();
+  const label = adLabel(), open = link || callLink(adLabel(), $("alink").value.trim());
   $("adopen").textContent = label === "اتصال" ? "اتصل الآن" : label;
   $("adopen").onclick = () => { if (/^https:\/\/\S+$/.test(open)) openLink(open); };
   $("adclose").disabled = false; $("adclose").textContent = "✕"; $("adclose").setAttribute("aria-label", "إغلاق المعاينة");
@@ -394,21 +357,22 @@ function previewAd(){
   $("adview").hidden = false;
 }
 async function saveAd(){
+  const views = Number($("aviews").value);
+  if (promo) {
+    if (!(views >= 100)) return flash("❌ الحد الأدنى للمشاهدات هو 100");
+    if (views > 1000000) return flash("❌ الحد الأعلى للمشاهدات هو 1000000");
+    if (views % 100) return flash("❌ عدد المشاهدات يجب أن يكون من مضاعفات 100");
+  }
   if ($("atype").value === "video" && !$("vsource").value) { $("amsg").textContent = "اختر أولاً: رابط أم فيديو من الجهاز"; return; }
-  const link = linkMode() ? videoLink() : "", social = SOCIAL.test(link);
+  const link = linkMode() ? await fullLink(videoLink()) : "", social = SOCIAL.test(link);
   if (link && !social) { $("amsg").textContent = "ضع رابط فيديو من تيك توك أو يوتيوب أو إنستغرام أو فيسبوك"; return; }
   const type = social ? "video" : $("atype").value, file = $("afile").files[0];
   const label = adLabel();
   let open = linkMode() ? link : $("alink").value.trim();
-  const phone = open.replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[\s()-]/g, "");
-  if (label === "اتصال" && /^\+?\d{6,15}$/.test(phone)) open = API + "/call?n=" + encodeURIComponent(phone);
+  open = callLink(label, open);
   if (!/^https:\/\/\S+$/.test(open)) { $("amsg").textContent = label === "اتصال" ? "ضع رقم هاتف أو رابطاً يبدأ بـ https://" : "ضع رابطاً يبدأ بـ https://"; return; }
   if (type === "image" ? !file : !link && !file) { $("amsg").textContent = type === "image" ? "اختر صورة" : "اختر فيديو أو ضع رابطه"; return; }
   if (type === "video" && file && !link && file.size > 10000000) { $("amsg").textContent = "الفيديو أكبر من 10 ميغابايت"; return; }
-  const views = Number($("aviews").value);
-  if (promo && !(Number.isInteger(views) && views >= 100 && views <= 1000000 && views % 100 === 0)) {
-    flash("عدد المشاهدات من 100 إلى 1000000، بمضاعفات 100"); $("aviews").focus(); return;
-  }
   if (promo && pbalance !== null && views / 10 > pbalance) return flash(NO_MONEY);
   $("asave").disabled = true; $("amsg").textContent = "جارٍ الحفظ...";
   try {
@@ -424,10 +388,9 @@ async function saveAd(){
 }
 
 window.Telegram?.WebApp?.expand();
-$("panelbtn").onclick = () => show(promo ? "panel" : "promo");
-show("promo");
-api("/me").then(d => { $("panelbtn").hidden = !d.requests; }).catch(() => {});
-
+$("aviews").hidden = $("acost").hidden = false;
+$("asave").textContent = "نشر الإعلان";
+myAds();
 </script>
 </body>
 </html>
