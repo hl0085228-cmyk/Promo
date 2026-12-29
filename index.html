@@ -107,6 +107,8 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 #bshape.pop::after{display:none}
 .amount b{text-shadow:0 0 18px #ffcb4577}
 #wallet{position:relative}
+#adview #adopen{display:inline-block;padding:11px 34px;border:1.5px solid #ffd766;border-radius:40px;background:linear-gradient(135deg,#7b2ff7,#1fb6d9);color:#fff;font:800 17px Cairo,sans-serif;text-shadow:0 1px 3px #0008;box-shadow:0 0 18px #7b4dffaa,inset 0 1px 0 #fff6;animation:adpulse 1.8s ease-in-out infinite}
+@keyframes adpulse{50%{transform:scale(1.06);box-shadow:0 0 30px #1fb6d9cc,inset 0 1px 0 #fff6}}
 </style>
 </head>
 <body>
@@ -181,6 +183,8 @@ function linkCard(url){
   b.style.padding = "60px 16px"; b.onclick = () => openLink(url);
   return b;
 }
+const AD_ICON = {"تنزيل":"⬇️ ","عرض المزيد":"✨ ","مشاهدة":"▶️ ","اتصل الآن":"📞 "};
+function adText(label){ const t = label === "اتصال" ? "اتصل الآن" : label; return (AD_ICON[t] || "") + t; }
 function openLink(url){
   const tg = window.Telegram?.WebApp;
   if (url.startsWith("https://t.me/") && tg?.openTelegramLink) tg.openTelegramLink(url);
@@ -224,7 +228,7 @@ function showOwnAd({ad, view, seconds}){
     $("admedia").replaceChildren(m);
     $("adview").hidden = false;
     if (video) m.play().catch(() => { m.muted = true; m.play().catch(() => {}); });
-    $("adopen").textContent = ad.label === "اتصال" ? "اتصل الآن" : ad.label;
+    $("adopen").textContent = adText(ad.label);
     $("adopen").onclick = () => openLink(ad.link);
     // العدّاد داخل الدائرة، وعند انتهائه تصبح ✕ والضغط عليها يبدأ اللعب
     $("adclose").disabled = true;
@@ -331,7 +335,7 @@ async function myAds(){
         try { await api("/promo/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
         myAds();
       };
-      if (a.status === "pending") box.append(del);
+      if (a.status === "pending" && !d.admin) box.append(del);
     }
     if (!d.ads.length) row($("plist"), "لا توجد إعلانات");
   } catch (e) { $("amsg").textContent = "تعذر التحميل (" + e.message + ")"; }
@@ -366,7 +370,7 @@ async function previewAd(){
   else if (linkError) { m.style.whiteSpace = "pre-line"; m.textContent += "\n(" + linkError + ")"; }
   $("admedia").replaceChildren(m);
   const label = adLabel(), open = link || callLink(adLabel(), $("alink").value.trim());
-  $("adopen").textContent = label === "اتصال" ? "اتصل الآن" : label;
+  $("adopen").textContent = adText(label);
   $("adopen").onclick = () => { if (/^https:\/\/\S+$/.test(open)) openLink(open); };
   $("adclose").disabled = false; $("adclose").textContent = "✕"; $("adclose").setAttribute("aria-label", "إغلاق المعاينة");
   $("adclose").onclick = () => { $("admedia").replaceChildren(); $("adview").hidden = true; if (local) URL.revokeObjectURL(local); };
