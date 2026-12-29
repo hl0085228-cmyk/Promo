@@ -111,7 +111,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 </head>
 <body>
 <h2>📢 الحملة الإعلانية</h2>
-<div id="promo" class="page">
+<div id="promo" class="page on">
   <div class="row"><small>📌 ملاحظات:
 • كل 100 مشاهدة = 0.10 USDT تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
@@ -191,7 +191,7 @@ function embedUrl(link){
   }
   if (host === "tiktok.com" && (m = u.pathname.match(/\/(?:video|v)\/(\d+)/)))
     return "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1";
-  if (host === "instagram.com" && (m = u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/)))
+  if (host === "instagram.com" && !u.pathname.startsWith("/share/") && (m = u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/)))
     return "https://www.instagram.com/" + (m[1] === "reels" ? "reel" : m[1]) + "/" + m[2] + "/embed";
   if (host === "facebook.com" && /\/(videos|reel|watch)\b/.test(u.pathname))
     return "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(link) + "&autoplay=true&show_text=false";
@@ -249,12 +249,19 @@ async function shrink(file){
 // يغيّر الخانات حسب نوع الإعلان ونوع الزر
 function linkMode(){ return $("atype").value === "video" && $("vsource").value === "link"; }
 function adLabel(){ return linkMode() ? "مشاهدة" : $("alabel").value; }
+let linkError = "";
 async function fullLink(link){
+  linkError = "";
   if (!SOCIAL.test(link) || embedUrl(link)) return link;
   try {
     const d = await api("/resolve", {url:link});
-    return embedUrl(d.url) ? d.url : link;
-  } catch (e) { return link; }
+    if (embedUrl(d.url)) return d.url;
+    linkError = "الموقع لم يعطِ الرابط الكامل";
+    return link;
+  } catch (e) {
+    linkError = e.message === "401" ? "افتح الصفحة من زر البوت" : e.message === "404" ? "حدّث worker.js في Cloudflare" : "تعذر الاتصال بالخادم " + e.message;
+    return link;
+  }
 }
 // يحوّل رقم الهاتف إلى رابط صفحة الاتصال
 function callLink(label, value){
@@ -347,6 +354,7 @@ async function previewAd(){
   if (video && !embed) { m.playsInline = true; m.loop = true; m.controls = true; }
   m.onerror = () => { $("amsg").textContent = "تعذر تشغيل الإعلان"; $("adclose").onclick(); };
   if (!card) m.src = embed || link || local;
+  else if (linkError) { m.style.whiteSpace = "pre-line"; m.textContent += "\n(" + linkError + ")"; }
   $("admedia").replaceChildren(m);
   const label = adLabel(), open = link || callLink(adLabel(), $("alink").value.trim());
   $("adopen").textContent = label === "اتصال" ? "اتصل الآن" : label;
