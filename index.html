@@ -115,7 +115,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 <h2>📢 الحملة الإعلانية</h2>
 <div id="promo" class="page on">
   <div class="row"><small>📌 ملاحظات:
-• كل 100 مشاهدة = 0.10 TON تُخصم من محفظتك
+• كل 100 مشاهدة = 0.10 USDT تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
   <p class="money">💰 رصيدك<b id="pbal">...</b></p>
   <div id="pform">
@@ -128,7 +128,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
   <input id="alink" aria-label="رابط الفتح">
   <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات" hidden>
   <div id="costrow">
-  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">0.10 TON</b></p></div>
+  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">0.10 USDT</b></p></div>
   <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
   </div>
   <button id="asave" class="btn" onclick="saveAd()">إضافة الإعلان</button>
@@ -149,7 +149,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 
 <script>
 const $ = id => document.getElementById(id);
-const money = c => "\u2066" + (c/100).toFixed(2) + " TON\u2069";
+const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
 let promo = true;
