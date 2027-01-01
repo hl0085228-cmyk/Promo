@@ -1,417 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الحملة الإعلانية</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:Cairo,sans-serif;color:#f4f7ff;text-align:center;padding:16px 16px 110px;background:radial-gradient(circle at 50% 0,#3b2a86,#120f2e 65%) fixed #120f2e}
-h2{font-size:30px;line-height:1.7;margin:12px 0 24px;text-shadow:0 3px 12px #000a}
-h3{display:inline-block;margin:4px 0 20px;padding:6px 22px;border-radius:40px;background:#ffffff14;border:1px solid #ffffff2e}
-.page{display:none;max-width:420px;margin:auto}.page.on{display:block}
-.item{display:flex;align-items:center;gap:16px;width:100%;padding:18px;border:0;border-radius:24px;color:#fff;text-align:right;font:800 22px Cairo,sans-serif;background:linear-gradient(135deg,#7b4dff,#1fb6d9);box-shadow:0 8px 0 #2b2375,0 18px 30px #0008}
-.item:active{transform:translateY(6px);box-shadow:0 2px 0 #2b2375}
-.item svg{width:76px;height:76px;flex:none;background:#120f2e66;border-radius:18px}
-.item small{display:block;font-size:14px;font-weight:500}
-input,.btn{width:100%;padding:16px;margin:8px 0;border:0;border-radius:16px;font:500 17px Cairo,sans-serif}
-.btn{background:#ffcb45;color:#221a4d;font-weight:800}
-input{direction:ltr;text-align:left}
-nav{position:fixed;bottom:12px;left:12px;right:12px;display:flex;padding:6px;border-radius:24px;background:#221c52;border:1px solid #ffffff2e}
-nav button{flex:1;padding:12px;border:0;border-radius:18px;background:none;color:#fff;font:800 17px Cairo,sans-serif}
-nav button:active{background:#7b4dff}
-canvas{width:100%;max-width:360px;background:#0f1c33;border-radius:24px;border:2px solid #7b4dff;touch-action:none}
-.item{border:1px solid #ffffff55;background:linear-gradient(135deg,#8f5bff,#3157d5 55%,#12b5c9)}
-canvas{box-shadow:0 0 28px #7b4dff88,0 18px 40px #000a}
-.item span{font-size:24px}
-#wallet{margin-bottom:22px;padding:18px;border-radius:28px;background:linear-gradient(145deg,#4b2fb0,#1d1650 60%,#0f4f6b);border:1px solid #ffcb4588;box-shadow:0 14px 34px #000a,inset 0 1px 0 #ffffff33}
-#wallet small{display:block;font-size:14px;opacity:.85;user-select:all}
-.amount{font-size:20px}.amount b{font-size:42px;color:#ffcb45}
-#icon{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 0 16px;border:1px solid #ffffff44;border-radius:16px;background:#1c2540;box-shadow:0 8px 20px #000a}
-#form input{direction:rtl;text-align:right}
-#bstage{height:260px;display:flex;align-items:center;justify-content:center}
-#bshape{font-size:80px;line-height:1}
-#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-#grid button{aspect-ratio:1;border:1px solid #ffffff44;border-radius:14px;background:#3157d5;color:#fff;font:800 18px Cairo,sans-serif}
-#grid button.dug{background:#ffffff12}
-#wmsg{margin:6px 0 0}#wmsg:empty{display:none}
-.row{margin:10px 0;padding:12px 16px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff22;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
-.row button{width:48%;margin:8px 1% 0;padding:10px;border:0;border-radius:12px;color:#fff;font:800 16px Cairo,sans-serif}
-/* الصفحة الرئيسية أصغر */
-h2{font-size:22px;margin:4px 0 12px}
-.item{padding:11px;gap:12px;border-radius:18px;font-size:18px;box-shadow:0 5px 0 #2b2375,0 10px 18px #0008}
-.item[style]{margin-top:12px!important;margin-bottom:0!important}
-#games .item + .item{margin-top:12px!important}
-.item svg{width:50px;height:50px;border-radius:12px}
-.item span{font-size:18px}.item small{font-size:12px}
-#icon{width:48px;height:48px;border-radius:12px;margin-bottom:12px}
-#icon svg{width:30px;height:30px}
-/* اللعبة على كبر الشاشة مع زر رجوع */
-body.play{padding:56px 6px 8px}
-body.play h2{display:none}
-body.play .page{max-width:none}
-body.play #back{position:fixed;top:8px;right:8px;width:auto;margin:0;padding:8px 18px;z-index:5}
-body.play canvas{display:block;margin:auto;max-width:none;height:auto;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 110px)*0.75))}
-body.play .page p{font-size:13px;margin:6px 0}
-body.play #grid{margin:auto;gap:6px;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)/2))}
-body.play #grid button{padding:0;font-size:14px;border-radius:8px}
-body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);min-height:240px}
-#adview{position:fixed;inset:0;z-index:20;background:#05040f;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px}
-#adview[hidden]{display:none}
-#adclose{position:absolute;top:12px;left:12px;width:40px;height:40px;border:1px solid #ffffff66;border-radius:50%;background:#000a;color:#fff;font-size:20px;cursor:pointer}
-#adview #adopen{width:auto;align-self:center;margin:0;padding:6px 18px;font-size:14px}
-#admedia img,#admedia video{max-width:100%;max-height:60vh;border-radius:16px}
-#admedia iframe{width:100%;height:60vh;border:0;border-radius:16px}
-#hstart[hidden]{display:none}
-#adform label.btn[hidden]{display:none!important}
-#adform #atype,#adform #vsource,#adform #alabel{border:3px solid #ffcb45;background:#2b1d5c;color:#ffd766;font-weight:900}
-.tag{display:inline-block;margin:0 4px 6px;padding:3px 12px;border-radius:20px;background:#ffcb45;color:#2a1a00;font-weight:900}
-.tag.act{background:#22c1e8}
-#adform label.btn,#adform #asave{display:block!important;width:75%;min-height:0;margin:8px auto;padding:8px 12px;font-size:15px}
-#costrow{display:flex;align-items:flex-start;gap:8px}
-#costrow #acost{flex:1}
-#costrow #apreview{flex:none;width:auto;margin:6px 0;margin-inline-start:auto;padding:4px 14px;border:2px solid #ffd766;border-radius:14px;background:#ffcb4522;box-shadow:none;color:#f4f7ff;font-size:13px;font-weight:700}
-.money{border:2px solid #ffd766;border-radius:14px;background:#ffcb4522;display:table;padding:4px 14px;margin:6px auto;font-size:13px;font-weight:700}
-.money b{display:inline-block;margin-inline-start:8px;color:#ffd766;font-size:16px;direction:ltr}
-#pcheck{font-weight:700;margin:6px 0}
-#promobtn{float:left;height:48px;padding:0 12px;border:1px solid #ffd766;border-radius:12px;background:#ffcb4518;color:#ffd766;font:700 13px Cairo,sans-serif;box-shadow:0 0 14px #ffcb4555;cursor:pointer}
-body.play #hunt #grid{width:min(100%,calc(var(--tg-viewport-stable-height,100vh) - 270px))}
-#panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
-body.play{padding-bottom:8px}
-body.play canvas{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75))}
-body.play #grid{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 250px)/2))}
-/* طابع ذهبي فاخر */
-body{background:radial-gradient(ellipse at 50% -10%,#3a2a6e 0,#120c2c 45%,#050409 100%) fixed #050409}
-h2{background:linear-gradient(180deg,#fff6cf,#ffcb45 55%,#a96d00);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 6px #000)}
-#games .item,.item{position:relative;overflow:hidden;border:1.5px solid #ffd766;background:linear-gradient(145deg,#2a2150,#0e0b1f 60%,#1d1638);box-shadow:0 5px 0 #6b4300,0 12px 26px #000c,inset 0 1px 0 #fff3,inset 0 0 22px #ffcb4522}
-.item::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,#0000,#fff3,#0000);transform:skewX(-20deg);animation:gleam 3.6s infinite}
-@keyframes gleam{60%,100%{left:120%}}
-.item span{color:#ffe08a}.item small{color:#d9d4f0}
-.item svg{border:1px solid #ffd76688;background:radial-gradient(circle,#3b2f70,#0b0818)}
-.btn{background:linear-gradient(180deg,#fff0b0,#ffc83d 50%,#c98a0c);box-shadow:0 4px 0 #6b4300,0 8px 18px #0009;color:#2a1900}
-h3{border-color:#ffd766;color:#ffe08a;background:#0009}
-canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,0 20px 45px #000d}
-#grid{padding:10px;border-radius:20px;border:2px solid #ffd766;background:#0d0a1d;box-shadow:0 0 30px #ffcb4544}
-#grid button{border:1px solid #ffd766;color:#3a2400;background:linear-gradient(160deg,#ffeaa0,#d9a020 55%,#8a5a00);box-shadow:0 3px 0 #4a3000,inset 0 1px 0 #fff9}
-#grid button:active{transform:translateY(3px);box-shadow:none}
-#grid button.dug{background:radial-gradient(circle,#2b1d10,#0d0905);color:#a88;box-shadow:inset 0 3px 8px #000}
-#bstage{border-radius:28px;background:radial-gradient(circle at 50% 40%,#3b2a7a,#0b0820 70%);border:2px solid #ffd766;overflow:hidden}
-#bshape{position:relative;width:74px;height:90px;border-radius:50% 50% 48% 48%/45% 45% 55% 55%;transition:transform .12s linear;
-  background:radial-gradient(circle at 32% 28%,#fff 0 4%,#ff9aa8 14%,#e3173f 50%,#7a0420 100%);box-shadow:0 0 26px #ff2a5a88,inset -6px -10px 18px #0006}
-#bshape::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:6px solid transparent;border-bottom:10px solid #a8062c;border-top:0}
-#bshape.pop{width:120px;height:120px;border-radius:0;transform:none!important;background:radial-gradient(circle,#fff,#ffcb45 35%,#ff4d2a 70%);
-  clip-path:polygon(50% 0,60% 30%,93% 15%,72% 45%,100% 62%,66% 64%,75% 100%,50% 74%,25% 98%,33% 64%,0 66%,28% 45%,6% 17%,40% 31%);box-shadow:none}
-#bshape.pop::after{display:none}
-.amount b{text-shadow:0 0 18px #ffcb4577}
-#wallet{position:relative}
-#adview #adopen{display:inline-block;padding:11px 34px;border:1.5px solid #ffd766;border-radius:40px;background:linear-gradient(135deg,#7b2ff7,#1fb6d9);color:#fff;font:800 17px Cairo,sans-serif;text-shadow:0 1px 3px #0008;box-shadow:0 0 18px #7b4dffaa,inset 0 1px 0 #fff6;animation:adpulse 1.8s ease-in-out infinite}
-@keyframes adpulse{50%{transform:scale(1.06);box-shadow:0 0 30px #1fb6d9cc,inset 0 1px 0 #fff6}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سياسة الخصوصية لتطبيق حقيبة الألعاب">
+  <title>سياسة الخصوصية | حقيبة الألعاب</title>
+  <style>
+    :root { color-scheme: light; --bg:#f4f6fb; --card:#fff; --text:#172033; --muted:#596579; --accent:#3157c8; --line:#e4e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:Tahoma,Arial,sans-serif; line-height:1.9; }
+    header { background:linear-gradient(135deg,#203b91,#4269d6); color:#fff; padding:42px 18px; text-align:center; }
+    header h1 { margin:0 0 8px; font-size:clamp(26px,5vw,38px); }
+    header p { margin:0; opacity:.92; }
+    main { width:min(900px, calc(100% - 28px)); margin:28px auto 48px; }
+    article { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:clamp(20px,4vw,38px); box-shadow:0 8px 30px rgba(20,35,70,.06); }
+    h2 { color:var(--accent); font-size:21px; margin:30px 0 8px; }
+    h2:first-of-type { margin-top:0; }
+    p, li { font-size:15px; }
+    ul { padding-right:24px; }
+    a { color:var(--accent); overflow-wrap:anywhere; }
+    .notice { background:#f0f4ff; border-right:4px solid var(--accent); padding:12px 16px; border-radius:8px; color:#26365f; }
+    footer { text-align:center; color:var(--muted); font-size:13px; padding:0 16px 28px; }
+  </style>
 </head>
 <body>
-<h2>📢 الحملة الإعلانية</h2>
-<div id="promo" class="page on">
-  <div class="row"><small>📌 ملاحظات:
-• كل 100 مشاهدة = 0.10 USDT تُخصم من محفظتك
-• يظهر إعلانك بعد الموافقة عليه</small></div>
-  <p class="money">💰 رصيدك<b id="pbal">...</b></p>
-  <div id="pform">
-  <div id="adform">
-  <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
-  <select id="vsource" aria-label="طريقة إضافة الفيديو" hidden><option value="">اختر: رابط أم من الجهاز؟</option><option value="link">🔗 وضع رابط فيديو</option><option value="file">📱 اختيار فيديو من الجهاز</option></select>
-  <label class="btn" style="display:block"><span id="apick">🖼 اختيار صورة</span><input id="afile" type="file" accept="image/*" hidden></label>
-  <input id="amedia" placeholder="أو رابط فيديو: تيك توك، إنستا، يوتيوب" aria-label="رابط الفيديو" hidden>
-  <select id="alabel" aria-label="زر الفتح"><option>تنزيل</option><option>عرض المزيد</option><option>مشاهدة</option><option value="اتصال">اتصل الآن</option></select>
-  <input id="alink" aria-label="رابط الفتح">
-  <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات" hidden>
-  <div id="costrow">
-  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">0.10 USDT</b></p></div>
-  <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
-  </div>
-  <button id="asave" class="btn" onclick="saveAd()">إضافة الإعلان</button>
-  <p id="amsg"></p>
-  </div>
-  </div>
-  <h3>إعلاناتي</h3>
-  <div id="plist"></div>
-</div>
+  <header>
+    <h1>سياسة الخصوصية</h1>
+    <p>تطبيق حقيبة الألعاب</p>
+  </header>
 
-<div id="adview" hidden>
-  <b>إعلان</b>
-  <div id="admedia"></div>
-  <button id="adopen" class="btn"></button>
-  <button id="adclose" aria-label="إغلاق الإعلان">✕</button>
-</div>
+  <main>
+    <article>
+      <p><strong>آخر تحديث:</strong> 1 يناير 2027</p>
+      <p>نحن في «حقيبة الألعاب» نحترم خصوصيتك ونعمل على حماية المعلومات التي تقدمها عند استخدام التطبيق. توضح هذه السياسة أنواع المعلومات التي قد نجمعها وكيفية استخدامها وحمايتها.</p>
 
+      <h2>1. المعلومات التي نجمعها</h2>
+      <p>بحسب طريقة استخدامك للتطبيق، قد نجمع المعلومات التالية:</p>
+      <ul>
+        <li><strong>معلومات تسجيل الدخول عبر Google:</strong> الاسم، عنوان البريد الإلكتروني، ومعرّف الحساب الذي توفره Google عند تسجيل الدخول.</li>
+        <li><strong>معلومات الاستخدام داخل التطبيق:</strong> معرّف حسابك داخل التطبيق، تقدمك ونتائجك في الألعاب، النقاط أو العملات الافتراضية، وسجل العمليات أو الطلبات التي تنفذها داخل التطبيق.</li>
+        <li><strong>معلومات تقنية:</strong> معلومات أساسية يرسلها المتصفح أو الخادم، مثل نوع المتصفح وبيانات سجل الأخطاء والأمان، عند الحاجة لتشغيل الخدمة وحمايتها.</li>
+      </ul>
+      <p>لا تطلب منا إرسال كلمة مرور حساب Google؛ تتم عملية تسجيل الدخول من خلال خدمات Google.</p>
 
-<script>
-const $ = id => document.getElementById(id);
-const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
-const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
+      <h2>2. كيف نستخدم المعلومات</h2>
+      <ul>
+        <li>إنشاء حسابك والتأكد من تسجيل دخولك.</li>
+        <li>تشغيل الألعاب وحفظ التقدم والنتائج والأرصدة الافتراضية.</li>
+        <li>تنفيذ طلباتك داخل التطبيق والرد على استفسارات الدعم.</li>
+        <li>حماية التطبيق من الاحتيال وإساءة الاستخدام والأعطال.</li>
+        <li>تحسين أداء التطبيق وتجربة المستخدم.</li>
+      </ul>
 
-let promo = true;
-async function api(path, data={}){
-  const res = await fetch(API+path, {method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({initData: Telegram.WebApp.initData, ...data})});
-  if (!res.ok) throw new Error(res.status);
-  return res.json();
-}
+      <h2>3. تسجيل الدخول عبر Google</h2>
+      <p>يوفر التطبيق خيار تسجيل الدخول باستخدام Google. عند اختيارك هذا الخيار، تتم المصادقة بواسطة Google وقد نتلقى معلومات الملف الشخصي الأساسية التي توافق على مشاركتها، مثل الاسم والبريد الإلكتروني ومعرّف الحساب. يخضع استخدام Google لخدماتها وسياسة الخصوصية الخاصة بها: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">سياسة خصوصية Google</a>.</p>
 
-function row(parent, text){
-  const d = document.createElement("div");
-  d.className = "row"; d.textContent = text; parent.append(d);
-  return d;
-}
-const SOCIAL = /^https:\/\/([\w-]+\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)\//i;
-// يأخذ الرابط ويحذف منه ذيل التتبع الطويل الذي يرفضه الخادم
-function videoLink(){
-  const raw = ($("amedia").value.match(/https:\/\/[^\s\u200e\u200f\u2066-\u2069]+/) || [$("amedia").value.trim()])[0];
-  try {
-    const u = new URL(raw), host = u.hostname;
-    if (/tiktok\.com$/.test(host) && /\/video\//.test(u.pathname) || /instagram\.com$/.test(host) || /facebook\.com$/.test(host) && /\/(reel|videos)\//.test(u.pathname))
-      return u.origin + u.pathname;
-  } catch (e) {}
-  return raw;
-}
-// رابط لا يمكن تشغيله داخل التطبيق (مثل الروابط المختصرة): زر يفتحه في تطبيقه
-function linkCard(url){
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "btn"; b.textContent = "▶ اضغط لمشاهدة الفيديو";
-  b.style.padding = "60px 16px"; b.onclick = () => openLink(url);
-  return b;
-}
-const AD_ICON = {"تنزيل":"⬇️ ","عرض المزيد":"✨ ","مشاهدة":"▶️ ","اتصل الآن":"📞 "};
-function adText(label){ const t = label === "اتصال" ? "اتصل الآن" : label; return (AD_ICON[t] || "") + t; }
-function openLink(url){
-  const tg = window.Telegram?.WebApp;
-  if (url.startsWith("https://t.me/") && tg?.openTelegramLink) tg.openTelegramLink(url);
-  else if (tg?.openLink) tg.openLink(url);
-  else window.open(url, "_blank");
-}
-// يحوّل رابط يوتيوب أو تيك توك أو إنستغرام إلى رابط تشغيل داخل الصفحة
-function embedUrl(link){
-  let u;
-  try { u = new URL(link); } catch (e) { return null; }
-  const host = u.hostname.replace(/^(www|m)\./, "");
-  let m;
-  if (host === "youtu.be" || host === "youtube.com") {
-    const id = host === "youtu.be" ? u.pathname.slice(1)
-      : u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/) || [])[1];
-    return /^[\w-]{11}$/.test(id || "") ? "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1" : null;
-  }
-  if (host === "tiktok.com" && (m = u.pathname.match(/\/(?:video|v)\/(\d+)/)))
-    return "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1";
-  if (host === "instagram.com" && !u.pathname.startsWith("/share/") && (m = u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/)))
-    return "https://www.instagram.com/" + (m[1] === "reels" ? "reel" : m[1]) + "/" + m[2] + "/embed";
-  if (host === "facebook.com" && /\/(videos|reel|watch)\b/.test(u.pathname))
-    return "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(link) + "&autoplay=true&show_text=false";
-  return null;
-}
-function showOwnAd({ad, view, seconds}){
-  return new Promise((resolve, reject) => {
-    const embed = embedUrl(ad.media);
-    const card = !embed && ad.type === "video" && SOCIAL.test(ad.media);
-    const video = !embed && !card && ad.type === "video";
-    const m = card ? linkCard(ad.media) : document.createElement(embed ? "iframe" : video ? "video" : "img");
-    let left = seconds, timer = 0;
-    const close = () => { clearInterval(timer); if (video) m.pause(); $("admedia").replaceChildren(); $("adview").hidden = true; };
-    const fail = text => { close(); reject(new Error(text)); };
-    if (embed) { m.allow = "autoplay; encrypted-media; fullscreen"; m.referrerPolicy = "strict-origin-when-cross-origin"; }
-    if (!card) m.src = embed || ad.media;
-    // بلا أزرار تحكم حتى لا يقفز اللاعب بالفيديو، واللمس يشغّله ويفتح الصوت
-    if (video) { m.playsInline = true; m.loop = true; m.onclick = () => { m.muted = false; m.play(); }; }
-    let seen = -1;
-    m.onerror = () => fail("تعذر تشغيل الإعلان");
-    $("admedia").replaceChildren(m);
-    $("adview").hidden = false;
-    if (video) m.play().catch(() => { m.muted = true; m.play().catch(() => {}); });
-    $("adopen").textContent = adText(ad.label);
-    $("adopen").onclick = () => openLink(ad.link);
-    // العدّاد داخل الدائرة، وعند انتهائه تصبح ✕ والضغط عليها يبدأ اللعب
-    $("adclose").disabled = true;
-    $("adclose").textContent = left;
-    $("adclose").setAttribute("aria-label", "انتظر انتهاء العداد");
-    timer = setInterval(() => {
-      // لا يُحسب الوقت إلا والصفحة ظاهرة والفيديو يتقدم فعلاً
-      if (document.hidden || (video && (m.paused || m.currentTime === seen))) return;
-      if (video) seen = m.currentTime;
-      if (--left > 0) { $("adclose").textContent = left; return; }
-      clearInterval(timer);
-      $("adclose").disabled = false; $("adclose").textContent = "✕"; $("adclose").setAttribute("aria-label", "إغلاق الإعلان وبدء اللعب");
-    }, 1000);
-    $("adclose").onclick = async () => {
-      $("adclose").disabled = true;
-      try { await api("/house/done", {view}); close(); resolve(); }
-      catch (e) { fail("تعذر تأكيد الإعلان"); }
-    };
-  });
-}
+      <h2>4. التخزين ومقدمو الخدمات</h2>
+      <p>قد تتم معالجة المعلومات أو تخزينها لدى مزودي الخدمات التقنية الذين نستخدمهم لتشغيل التطبيق، مثل خدمات استضافة الموقع والخادم وقاعدة البيانات والمصادقة. وقد تنتقل البيانات عبر خوادم موجودة في دول مختلفة بحسب مواقع مزودي تلك الخدمات. نستخدم هذه الخدمات بالقدر اللازم لتشغيل التطبيق وصيانته وحمايته.</p>
 
-// يصغّر الصورة حتى تتسع في قاعدة البيانات
-async function shrink(file){
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 900 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.8);
-}
-// يغيّر الخانات حسب نوع الإعلان ونوع الزر
-function linkMode(){ return $("atype").value === "video" && $("vsource").value === "link"; }
-function adLabel(){ return linkMode() ? "مشاهدة" : $("alabel").value; }
-let linkError = "";
-async function fullLink(link){
-  linkError = "";
-  if (!SOCIAL.test(link) || embedUrl(link)) return link;
-  try {
-    const d = await api("/resolve", {url:link});
-    if (embedUrl(d.url)) return d.url;
-    linkError = "الموقع لم يعطِ الرابط الكامل";
-    return link;
-  } catch (e) {
-    linkError = e.message === "401" ? "افتح الصفحة من زر البوت" : e.message === "404" ? "حدّث worker.js في Cloudflare" : "تعذر الاتصال بالخادم " + e.message;
-    return link;
-  }
-}
-// يحوّل رقم الهاتف إلى رابط صفحة الاتصال
-function callLink(label, value){
-  const phone = value.replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[\s()-]/g, "");
-  return label === "اتصال" && /^\+?\d{6,15}$/.test(phone) ? API + "/call?n=" + encodeURIComponent(phone) : value;
-}
-function adForm(){
-  const video = $("atype").value === "video", file = $("afile").files[0];
-  $("afile").accept = video ? "video/mp4" : "image/*";
-  $("apick").textContent = file ? "✅ " + file.name : video ? "🎬 اختيار فيديو" : "🖼 اختيار صورة";
-  const source = $("vsource").value;
-  $("vsource").hidden = !video;
-  $("amedia").hidden = !(video && source === "link");
-  $("afile").parentElement.hidden = video && source !== "file";
-  const byLink = linkMode();
-  $("alabel").hidden = byLink;
-  const label = adLabel();
-  $("alink").hidden = byLink;
-  $("alink").placeholder = label === "اتصال" ? "رابط موقع التواصل أو رقم الهاتف" : label === "تنزيل" ? "رابط التطبيق" : "رابط الصفحة";
-}
-$("atype").onchange = () => { $("afile").value = ""; $("amedia").value = ""; $("vsource").value = ""; adForm(); };
-$("vsource").onchange = () => { $("afile").value = ""; $("amedia").value = ""; $("amsg").textContent = ""; adForm(); };
-$("afile").onchange = $("alabel").onchange = adForm;
-adForm();
+      <h2>5. مشاركة المعلومات</h2>
+      <p>لا نبيع معلوماتك الشخصية. وقد نشارك الحد الأدنى اللازم من المعلومات مع مزودي الخدمات التقنية لتشغيل التطبيق، أو إذا كان ذلك مطلوباً بموجب القانون، أو لحماية حقوق المستخدمين وسلامة التطبيق. لا نشارك معلوماتك لأغراض أخرى إلا بموافقتك أو وفق ما يسمح به القانون.</p>
 
-let pbalance = null;
-function checkCost(){
-  $("pcost").textContent = money(Math.floor(Number($("aviews").value) / 10));
-}
-const NO_MONEY = "❌ رصيدك غير كافٍ لنشر الإعلان";
-let flashTimer = 0;
-// رسالة تظهر ثم تختفي بعد 4 ثوانٍ
-function flash(text){
-  $("amsg").textContent = text;
-  clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { if ($("amsg").textContent === text) $("amsg").textContent = ""; }, 4000);
-}
-$("aviews").oninput = checkCost;
-// يضيف شارتين مميزتين: نوع الإعلان ونوع الزر
-function tags(box, a){
-  const make = (text, cls) => { const t = document.createElement("span"); t.className = cls; t.textContent = text; return t; };
-  box.prepend(make(a.type === "video" ? "🎬 فيديو" : "🖼 صورة", "tag"), make(a.label === "اتصال" ? "اتصل الآن" : a.label, "tag act"), document.createElement("br"));
-}
-async function myAds(){
-  try {
-    const d = await api("/promo/list");
-    $("pbal").textContent = money(d.points);
-    pbalance = d.points; checkCost();
-    $("plist").replaceChildren();
-    for (const a of d.ads) {
-      const state = a.status === "pending" ? "⏳ بانتظار الموافقة" : a.views >= a.target ? "✅ اكتمل" : "🟢 يعمل";
-      const box = row($("plist"), state + "\n👁 المشاهدات: " + a.views + " من " + a.target + "\n" + a.link + "\n");
-      tags(box, a);
-      const del = document.createElement("button");
-      del.textContent = "حذف"; del.style.background = "#d64545";
-      del.onclick = async () => {
-        if (!confirm("حذف الإعلان وإرجاع قيمة المشاهدات المتبقية؟")) return;
-        try { await api("/promo/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
-        myAds();
-      };
-      if (a.status === "pending" && !d.admin) box.append(del);
-    }
-    if (!d.ads.length) row($("plist"), "لا توجد إعلانات");
-  } catch (e) { $("amsg").textContent = "تعذر التحميل (" + e.message + ")"; }
-}
-async function uploadVideo(file){
-  const CHUNK = 300000, vid = crypto.randomUUID(), count = Math.ceil(file.size / CHUNK);
-  for (let i=0; i<count; i++) {
-    $("amsg").textContent = "جارٍ رفع الفيديو " + Math.round(100*i/count) + "%";
-    const data = await new Promise((res, rej) => {
-      const f = new FileReader();
-      f.onload = () => res(f.result.split(",")[1]); f.onerror = rej;
-      f.readAsDataURL(file.slice(i*CHUNK, (i+1)*CHUNK));
-    });
-    await api(promo ? "/promo/chunk" : "/admin/chunk", {vid, i, size:file.size, data});
-  }
-  return API + "/media/" + vid;
-}
-// يعرض الإعلان كما سيراه المستخدمون، دون رفع أو خصم
-async function previewAd(){
-  const video = $("atype").value === "video", file = $("afile").files[0];
-  const link = linkMode() ? await fullLink(videoLink()) : "";
-  const embed = embedUrl(link);
-  if (video && !$("vsource").value) { $("amsg").textContent = "اختر أولاً: رابط أم فيديو من الجهاز"; return; }
-  if (!file && !link) { $("amsg").textContent = video ? "اختر فيديو أو ضع رابطه" : "اختر صورة"; return; }
-  const local = !link && file ? URL.createObjectURL(file) : "";
-  const card = !embed && SOCIAL.test(link);
-  const m = card ? linkCard(link) : document.createElement(embed ? "iframe" : video ? "video" : "img");
-  if (embed) { m.allow = "autoplay; encrypted-media; fullscreen"; m.referrerPolicy = "strict-origin-when-cross-origin"; }
-  if (video && !embed) { m.playsInline = true; m.loop = true; m.controls = true; }
-  m.onerror = () => { $("amsg").textContent = "تعذر تشغيل الإعلان"; $("adclose").onclick(); };
-  if (!card) m.src = embed || link || local;
-  else if (linkError) { m.style.whiteSpace = "pre-line"; m.textContent += "\n(" + linkError + ")"; }
-  $("admedia").replaceChildren(m);
-  const label = adLabel(), open = link || callLink(adLabel(), $("alink").value.trim());
-  $("adopen").textContent = adText(label);
-  $("adopen").onclick = () => { if (/^https:\/\/\S+$/.test(open)) openLink(open); };
-  $("adclose").disabled = false; $("adclose").textContent = "✕"; $("adclose").setAttribute("aria-label", "إغلاق المعاينة");
-  $("adclose").onclick = () => { $("admedia").replaceChildren(); $("adview").hidden = true; if (local) URL.revokeObjectURL(local); };
-  $("amsg").textContent = "";
-  $("adview").hidden = false;
-}
-async function saveAd(){
-  const views = Number($("aviews").value);
-  if (promo) {
-    if (!(views >= 100)) return flash("❌ الحد الأدنى للمشاهدات هو 100");
-    if (views > 1000000) return flash("❌ الحد الأعلى للمشاهدات هو 1000000");
-    if (views % 100) return flash("❌ عدد المشاهدات يجب أن يكون من مضاعفات 100");
-  }
-  if ($("atype").value === "video" && !$("vsource").value) { $("amsg").textContent = "اختر أولاً: رابط أم فيديو من الجهاز"; return; }
-  const link = linkMode() ? await fullLink(videoLink()) : "", social = SOCIAL.test(link);
-  if (link && !social) { $("amsg").textContent = "ضع رابط فيديو من تيك توك أو يوتيوب أو إنستغرام أو فيسبوك"; return; }
-  const type = social ? "video" : $("atype").value, file = $("afile").files[0];
-  const label = adLabel();
-  let open = linkMode() ? link : $("alink").value.trim();
-  open = callLink(label, open);
-  if (!/^https:\/\/\S+$/.test(open)) { $("amsg").textContent = label === "اتصال" ? "ضع رقم هاتف أو رابطاً يبدأ بـ https://" : "ضع رابطاً يبدأ بـ https://"; return; }
-  if (type === "image" ? !file : !link && !file) { $("amsg").textContent = type === "image" ? "اختر صورة" : "اختر فيديو أو ضع رابطه"; return; }
-  if (type === "video" && file && !link && file.size > 10000000) { $("amsg").textContent = "الفيديو أكبر من 10 ميغابايت"; return; }
-  if (promo && pbalance !== null && views / 10 > pbalance) return flash(NO_MONEY);
-  $("asave").disabled = true; $("amsg").textContent = "جارٍ الحفظ...";
-  try {
-    const media = type === "image" ? await shrink(file) : link || await uploadVideo(file);
-    await api(promo ? "/promo/add" : "/admin/add", {type, media, link:open, label, views});
-    $("amsg").textContent = promo ? "تم إرسال إعلانك للمراجعة" : "✅ تمت إضافة الإعلان";
-    $("afile").value = ""; $("amedia").value = ""; $("alink").value = ""; adForm();
-    if (promo) myAds(); else listAds();
-  } catch (e) {
-    if (e.message === "409") flash(NO_MONEY);
-    else $("amsg").textContent = e.message === "400" ? "تأكد من الوسائط وأن الروابط تبدأ بـ https://" : "تعذر الحفظ (" + e.message + ")"; }
-  $("asave").disabled = false;
-}
+      <h2>6. الاحتفاظ بالمعلومات وحذفها</h2>
+      <p>نحتفظ بالمعلومات ما دامت هناك حاجة لتقديم الخدمة أو الوفاء بالالتزامات القانونية والأمنية. إذا رغبت في طلب الوصول إلى معلومات حسابك أو تصحيحها أو حذفها، تواصل معنا عبر البريد الموضح أدناه. قد نحتاج إلى الاحتفاظ ببعض السجلات للفترة اللازمة لأسباب قانونية أو أمنية.</p>
 
-window.Telegram?.WebApp?.expand();
-$("aviews").hidden = $("acost").hidden = false;
-$("asave").textContent = "نشر الإعلان";
-myAds();
-</script>
+      <h2>7. حماية المعلومات</h2>
+      <p>نتخذ تدابير تقنية وتنظيمية معقولة لحماية المعلومات من الوصول أو التعديل أو الإفصاح غير المصرح به. ومع ذلك، لا توجد وسيلة نقل أو تخزين إلكتروني آمنة بصورة مطلقة.</p>
+
+      <h2>8. خصوصية الأطفال</h2>
+      <p>التطبيق غير موجّه للأطفال دون السن الذي يسمح به القانون المحلي باستخدام الخدمات الرقمية دون موافقة ولي الأمر. إذا علمنا أننا جمعنا معلومات طفل بطريقة غير مناسبة، فسنتخذ خطوات معقولة لمعالجة ذلك وحذف المعلومات عند الاقتضاء.</p>
+
+      <h2>9. التغييرات على هذه السياسة</h2>
+      <p>قد نحدّث سياسة الخصوصية من وقت لآخر. سننشر النسخة المعدلة في هذه الصفحة مع تحديث تاريخ «آخر تحديث» في الأعلى. ننصحك بمراجعة الصفحة بشكل دوري.</p>
+
+      <h2>10. التواصل معنا</h2>
+      <p>للاستفسارات أو طلبات الخصوصية، يمكنك التواصل معنا عبر:</p>
+      <p><strong>البريد الإلكتروني:</strong> <a href="mailto:hl0085228@gmail.com">hl0085228@gmail.com</a></p>
+
+    </article>
+  </main>
+
+  <footer>© 2027 حقيبة الألعاب</footer>
 </body>
 </html>
